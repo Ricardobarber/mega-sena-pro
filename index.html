@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mega-Sena PRO Mobile</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto;
+}
+
+body{
+background:linear-gradient(135deg,#0f0f0f,#141e30,#243b55);
+color:#fff;
+padding:15px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+font-size:22px;
+}
+
+.card{
+background:rgba(255,255,255,0.06);
+border-radius:20px;
+padding:18px;
+margin-bottom:15px;
+backdrop-filter:blur(12px);
+}
+
+label{
+font-size:13px;
+opacity:.8;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:8px 0 15px 0;
+border-radius:12px;
+border:none;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:14px;
+font-weight:bold;
+font-size:16px;
+margin-top:10px;
+cursor:pointer;
+}
+
+.generate{background:#ffb400;color:#000;}
+.export{background:#0099ff;color:#fff;}
+.clear{background:#ff3b3b;color:#fff;}
+.copy{background:#7b1fa2;color:#fff;margin-top:10px;}
+
+.game-card{
+background:rgba(255,255,255,0.08);
+padding:15px;
+border-radius:15px;
+margin-top:12px;
+text-align:center;
+}
+
+.ball{
+display:inline-flex;
+justify-content:center;
+align-items:center;
+width:50px;
+height:50px;
+margin:6px;
+border-radius:50%;
+background:linear-gradient(145deg,#00ff99,#00cc77);
+color:#000;
+font-weight:bold;
+font-size:18px;
+}
+
+.history{
+margin-top:15px;
+max-height:50vh;
+overflow-y:auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎰 Mega-Sena PRO Mobile</h1>
+
+<div class="card">
+<label>Quantidade de Jogos</label>
+<input type="number" id="quantity" value="1" min="1" max="100">
+
+<label>Modo</label>
+<select id="mode">
+<option value="random">Aleatório</option>
+<option value="balanced">Balanceado (3 pares / 3 ímpares)</option>
+</select>
+
+<button class="generate" onclick="generateGames()">Gerar Jogos</button>
+<button class="export" onclick="exportGames()">Exportar .txt</button>
+<button class="clear" onclick="clearAll()">Limpar Tudo</button>
+</div>
+
+<div class="history" id="history"></div>
+
+</div>
+
+<script>
+let historyList=[];
+
+function generateSingle(mode){
+let numbers=[];
+
+if(mode==="balanced"){
+let evens=[];
+let odds=[];
+
+while(evens.length<3){
+let n=Math.floor(Math.random()*60)+1;
+if(n%2===0 && !evens.includes(n)) evens.push(n);
+}
+
+while(odds.length<3){
+let n=Math.floor(Math.random()*60)+1;
+if(n%2!==0 && !odds.includes(n)) odds.push(n);
+}
+
+numbers=[...evens,...odds];
+
+}else{
+while(numbers.length<6){
+let n=Math.floor(Math.random()*60)+1;
+if(!numbers.includes(n)) numbers.push(n);
+}
+}
+
+return numbers.sort((a,b)=>a-b);
+}
+
+function generateGames(){
+let qty=parseInt(document.getElementById("quantity").value);
+if(isNaN(qty)||qty<1||qty>100){
+alert("Escolha entre 1 e 100 jogos.");
+return;
+}
+
+let mode=document.getElementById("mode").value;
+let history=document.getElementById("history");
+
+for(let i=0;i<qty;i++){
+let game=generateSingle(mode);
+historyList.push(game);
+
+let card=document.createElement("div");
+card.className="game-card";
+
+game.forEach(num=>{
+let ball=document.createElement("span");
+ball.className="ball";
+ball.textContent=num.toString().padStart(2,'0');
+card.appendChild(ball);
+});
+
+let copyBtn=document.createElement("button");
+copyBtn.className="copy";
+copyBtn.innerText="Copiar Jogo";
+copyBtn.onclick=function(){
+navigator.clipboard.writeText(game.join(" - "));
+alert("Jogo copiado!");
+};
+
+card.appendChild(copyBtn);
+history.prepend(card);
+}
+}
+
+function clearAll(){
+historyList=[];
+document.getElementById("history").innerHTML="";
+}
+
+function exportGames(){
+if(historyList.length===0){
+alert("Nenhum jogo gerado.");
+return;
+}
+let content="";
+historyList.forEach((g,i)=>{
+content+="Jogo "+(i+1)+": "+g.join(" - ")+"\n";
+});
+let blob=new Blob([content],{type:"text/plain"});
+let link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="jogos-mega-sena.txt";
+link.click();
+}
+</script>
+
+</body>
+</html>
